@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Smoking Cessation Platform</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background: white;
+            color: #333;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        .success {
+            color: #10b981;
+            font-weight: bold;
+        }
+        .error {
+            color: #ef4444;
+            font-weight: bold;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #5568d3;
+        }
+        .quote-display {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 18px;
+        }
+        .report-display {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Smoking Cessation Platform - API Test Page</h1>
+        <p>Use this page to test if the backend APIs are working correctly.</p>
+
+        <!-- Test 1: Health Check -->
+        <div class="test-section">
+            <h2>Test 1: Backend Health Check</h2>
+            <button onclick="testHealth()">Test Health Endpoint</button>
+            <div id="health-result"></div>
+        </div>
+
+        <!-- Test 2: Daily Quote -->
+        <div class="test-section">
+            <h2>Test 2: Daily Quote</h2>
+            <button onclick="testDailyQuote()">Fetch Daily Quote</button>
+            <button onclick="refreshQuote()">Refresh Random Quote</button>
+            <div id="quote-result"></div>
+        </div>
+
+        <!-- Test 3: Report Generation -->
+        <div class="test-section">
+            <h2>Test 3: Report Generation</h2>
+            <button onclick="testReportGeneration()">Generate Test Report</button>
+            <div id="report-result"></div>
+        </div>
+
+        <!-- Test 4: All Quotes (Admin) -->
+        <div class="test-section">
+            <h2>Test 4: Get All Quotes (Admin)</h2>
+            <input type="password" id="adminKey" placeholder="Admin Key" value="admin123">
+            <button onclick="testGetAllQuotes()">Get All Quotes</button>
+            <div id="all-quotes-result"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+
+        async function testHealth() {
+            const resultDiv = document.getElementById('health-result');
+            resultDiv.innerHTML = '<div class="status">Testing...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/health`);
+                const data = await response.json();
+                
+                if (data.status === 'healthy') {
+                    resultDiv.innerHTML = `
+                        <div class="status" style="background: #d1fae5;">
+                            <span class="success">✅ Backend is healthy!</span><br>
+                            Model Loaded: ${data.model_loaded ? 'Yes' : 'No'}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<div class="status" style="background: #fee2e2;"><span class="error">❌ Backend unhealthy</span></div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status" style="background: #fee2e2;"><span class="error">❌ Error: ${error.message}</span></div>`;
+            }
+        }
+
+        async function testDailyQuote() {
+            const resultDiv = document.getElementById('quote-result');
+            resultDiv.innerHTML = '<div class="status">Fetching daily quote...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/quote/daily`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="status" style="background: #d1fae5;">
+                            <span class="success">✅ Quote fetched successfully!</span>
+                        </div>
+                        <div class="quote-display">
+                            <p style="font-style: italic; font-size: 20px; margin: 0 0 10px 0;">
+                                "${data.quote.quote_text}"
+                            </p>
+                            <p style="text-align: right; margin: 0;">
+                                — ${data.quote.author}
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<div class="status" style="background: #fee2e2;"><span class="error">❌ Failed to fetch quote</span></div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status" style="background: #fee2e2;"><span class="error">❌ Error: ${error.message}</span></div>`;
+            }
+        }
+
+        async function refreshQuote() {
+            const resultDiv = document.getElementById('quote-result');
+            resultDiv.innerHTML = '<div class="status">Fetching random quote...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/quote/refresh`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="status" style="background: #d1fae5;">
+                            <span class="success">✅ Random quote fetched!</span>
+                        </div>
+                        <div class="quote-display">
+                            <p style="font-style: italic; font-size: 20px; margin: 0 0 10px 0;">
+                                "${data.quote.quote_text}"
+                            </p>
+                            <p style="text-align: right; margin: 0;">
+                                — ${data.quote.author}
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<div class="status" style="background: #fee2e2;"><span class="error">❌ Failed to refresh quote</span></div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status" style="background: #fee2e2;"><span class="error">❌ Error: ${error.message}</span></div>`;
+            }
+        }
+
+        async function testReportGeneration() {
+            const resultDiv = document.getElementById('report-result');
+            resultDiv.innerHTML = '<div class="status">Generating report... This may take a few seconds.</div>';
+            
+            const testData = {
+                gender: 'Male',
+                age: 25,
+                years_smoking: 5,
+                cigarettes_per_day: 10,
+                previous_attempts: 2,
+                craving_level: 5,
+                stress_level: 6,
+                physical_activity: 4,
+                support_system: 3,
+                nicotine_dependence: 5,
+                reason_for_starting: 'Curiosity',
+                user_id: 'test_user'
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/api/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="status" style="background: #d1fae5;">
+                            <span class="success">✅ Report generated successfully!</span><br>
+                            Quit Probability: <strong>${data.quit_probability.toFixed(1)}%</strong><br>
+                            Report ID: ${data.report_id}<br>
+                            Cloudinary URL: ${data.cloudinary_url || 'Not configured'}
+                        </div>
+                        <div class="report-display">${data.report}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="status" style="background: #fee2e2;"><span class="error">❌ Failed: ${data.error || 'Unknown error'}</span></div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status" style="background: #fee2e2;"><span class="error">❌ Error: ${error.message}</span></div>`;
+            }
+        }
+
+        async function testGetAllQuotes() {
+            const resultDiv = document.getElementById('all-quotes-result');
+            const adminKey = document.getElementById('adminKey').value;
+            resultDiv.innerHTML = '<div class="status">Fetching all quotes...</div>';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/quotes`, {
+                    headers: {
+                        'X-Admin-Key': adminKey
+                    }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    const quotesHtml = data.quotes.map((q, i) => `
+                        <div style="background: white; padding: 15px; margin: 10px 0; border-radius: 8px;">
+                            <strong>Quote ${i + 1}:</strong> "${q.quote_text}"<br>
+                            <em>— ${q.author}</em>
+                        </div>
+                    `).join('');
+                    
+                    resultDiv.innerHTML = `
+                        <div class="status" style="background: #d1fae5;">
+                            <span class="success">✅ Found ${data.quotes.length} quotes!</span>
+                        </div>
+                        ${quotesHtml}
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<div class="status" style="background: #fee2e2;"><span class="error">❌ Unauthorized or error</span></div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="status" style="background: #fee2e2;"><span class="error">❌ Error: ${error.message}</span></div>`;
+            }
+        }
+
+        // Auto-test on load
+        window.addEventListener('load', () => {
+            testHealth();
+        });
+    </script>
+</body>
+</html>

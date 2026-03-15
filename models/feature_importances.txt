@@ -1,0 +1,79 @@
+Nicotine Dependence Score: 0.5297
+Craving-Nicotine Interaction: 0.2689
+Craving Level_Low: 0.0137
+Reason for Start Smoking_Peer Pressure: 0.0107
+Craving Level_High: 0.0101
+Smoking Percentage: 0.0098
+Cigarettes per day: 0.0093
+Age: 0.0088
+Smoking Duration: 0.0086
+Previous Quit Attempts: 0.0084
+Smoking Behavior_Cigarette Use (Youth): 0.0062
+Reason for Start Smoking_Media Influence: 0.0059
+Craving Level_Medium: 0.0045
+Stress Level_Low: 0.0042
+Physical Activity_Active: 0.0037
+Stress Level_Medium: 0.0037
+Reason for Start Smoking_Stress Relief: 0.0037
+Smoking Behavior_Smokeless Tobacco Use (Youth): 0.0036
+Reason for Start Smoking_Family Influence: 0.0036
+Smoking Behavior_Cessation (Youth): 0.0034
+Reason for Start Smoking_Curiosity: 0.0034
+Gender_Male: 0.0033
+Location_Delaware: 0.0032
+Physical Activity_Moderate: 0.0032
+Location_Illinois: 0.0029
+Location_Nebraska: 0.0029
+Location_Mississippi: 0.0027
+Gender_Overall: 0.0027
+Location_New Jersey: 0.0026
+Location_Alabama: 0.0026
+Stress Level_High: 0.0024
+Location_Wisconsin: 0.0023
+Support System_Family & Friends: 0.0023
+Physical Activity_Sedentary: 0.0023
+Gender_Female: 0.0022
+Location_Connecticut: 0.0022
+Location_North Dakota: 0.0022
+Location_South Dakota: 0.0021
+Location_Oklahoma: 0.0021
+Location_Indiana: 0.0020
+Location_Missouri: 0.0019
+Support System_Professional Help: 0.0018
+Location_Kentucky: 0.0017
+Location_South Carolina: 0.0016
+Location_North Carolina: 0.0016
+Location_Georgia: 0.0015
+Location_Hawaii: 0.0013
+Location_Arizona: 0.0013
+Location_Louisiana: 0.0012
+Location_Kansas: 0.0011
+Location_Iowa: 0.0011
+Location_Pennsylvania: 0.0011
+Location_Ohio: 0.0009
+Location_West Virginia: 0.0009
+Location_Arkansas: 0.0009
+Location_Minnesota: 0.0008
+Location_New Hampshire: 0.0007
+Location_Michigan: 0.0006
+Location_Tennessee: 0.0005
+Location_Florida: 0.0005
+Location_Colorado: 0.0004
+Location_California: 0.0004
+Location_New York: 0.0004
+Location_Rhode Island: 0.0004
+Location_Maryland: 0.0003
+Location_Virgin Islands: 0.0003
+Location_Guam: 0.0003
+Location_Utah: 0.0003
+Location_Texas: 0.0003
+Location_District of Columbia: 0.0002
+Location_Wyoming: 0.0002
+Location_Vermont: 0.0002
+Location_Idaho: 0.0002
+Location_Massachusetts: 0.0002
+Location_Virginia: 0.0002
+Location_Maine: 0.0001
+Location_National (States and DC): 0.0001
+Location_New Mexico: 0.0000
+Location_Puerto Rico: 0.0000
