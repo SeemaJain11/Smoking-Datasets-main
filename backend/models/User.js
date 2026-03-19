@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 
 const userSchema = new mongoose.Schema({
     username: {
@@ -32,17 +33,104 @@ const userSchema = new mongoose.Schema({
         default: 'user'
     },
     profile: {
+        // ── Demographics ──────────────────────────────────────────────
         age: Number,
+        dateOfBirth: Date,
         gender: {
             type: String,
-            enum: ['Male', 'Female', 'Other']
+            enum: ['Male', 'Female', 'Other', 'Prefer not to say']
         },
+        phone: String,
         location: String,
+        city: String,
+        state: String,
+        country: String,
+        occupation: String,
+
+        // ── Smoking background ────────────────────────────────────────
+        smokingHistory: {
+            startedSmokingAge: Number,
+            yearsSmoked: Number,
+            cigarettesPerDay: Number,
+            tobaccoType: {
+                type: String,
+                enum: ['Cigarettes', 'Bidis', 'Hookah', 'Chewing Tobacco', 'E-cigarettes', 'Multiple', 'Other']
+            },
+            brandPreference: String,
+            smokingFrequency: {
+                type: String,
+                enum: ['Social', 'Occasional', 'Daily', 'Chain smoker']
+            },
+            triggerFactors: [String],     // e.g. ['stress', 'social', 'boredom']
+            previousAttempts: Number,
+            longestQuitPeriodDays: Number
+        },
+
+        // ── Health vitals ─────────────────────────────────────────────
+        health: {
+            height: Number,               // cm
+            weight: Number,               // kg
+            bloodPressure: String,        // e.g. "120/80"
+            heartRate: Number,            // bpm
+            bmi: Number,
+            bloodGroup: {
+                type: String,
+                enum: ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-', 'Unknown']
+            },
+            chronicConditions: [String],  // e.g. ['Diabetes', 'Hypertension']
+            currentMedications: [String],
+            allergies: [String],
+            lastDoctorVisit: Date
+        },
+
+        // ── Mental & lifestyle ────────────────────────────────────────
+        lifestyle: {
+            stressLevel: { type: Number, min: 1, max: 10 },
+            sleepHoursPerNight: Number,
+            exerciseFrequency: {
+                type: String,
+                enum: ['Sedentary', 'Light (1-2/week)', 'Moderate (3-4/week)', 'Active (5+/week)']
+            },
+            dietQuality: {
+                type: String,
+                enum: ['Poor', 'Fair', 'Good', 'Excellent']
+            },
+            alcoholConsumption: {
+                type: String,
+                enum: ['None', 'Occasional', 'Moderate', 'Heavy']
+            },
+            supportSystem: { type: Number, min: 1, max: 10 },
+            motivationLevel: { type: Number, min: 1, max: 10 }
+        },
+
+        // ── Quit journey ──────────────────────────────────────────────
         quitTracking: {
             quitStartDate: Date,
+            targetQuitDate: Date,
             cigarettesPerDay: Number,
             costPerCigarette: Number,
+            quitMethod: {
+                type: String,
+                enum: ['Cold Turkey', 'NRT', 'Medication', 'Counselling', 'App-based', 'Combined', 'Other']
+            },
+            milestones: [{
+                date: Date,
+                label: String,
+                daysSmokeFree: Number
+            }],
+            relapses: [{
+                date: Date,
+                reason: String
+            }],
             updatedAt: Date
+        },
+
+        // ── Preferences ───────────────────────────────────────────────
+        preferences: {
+            receiveReminders: { type: Boolean, default: true },
+            reminderTime: String,          // e.g. "08:00"
+            language: { type: String, default: 'en' },
+            notificationsEnabled: { type: Boolean, default: true }
         }
     },
     createdAt: {
@@ -51,7 +139,13 @@ const userSchema = new mongoose.Schema({
     },
     lastLogin: {
         type: Date
-    }
+    },
+    isActive: {
+        type: Boolean,
+        default: true
+    },
+    resetPasswordToken: String,
+    resetPasswordExpire: Date
 }, {
     timestamps: true
 });
@@ -78,6 +172,14 @@ userSchema.methods.getSignedJwtToken = function() {
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRE }
     );
+};
+
+// Generate and hash password reset token
+userSchema.methods.getResetPasswordToken = function() {
+    const resetToken = crypto.randomBytes(20).toString('hex');
+    this.resetPasswordToken = crypto.createHash('sha256').update(resetToken).digest('hex');
+    this.resetPasswordExpire = Date.now() + 10 * 60 * 1000; // 10 minutes
+    return resetToken;
 };
 
 module.exports = mongoose.model('User', userSchema);

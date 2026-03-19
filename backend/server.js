@@ -18,6 +18,8 @@ const authRoutes = require('./routes/authRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const quoteRoutes = require('./routes/quoteRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const blogRoutes = require('./routes/blogRoutes');
 
 const app = express();
 
@@ -64,6 +66,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/contacts', contactRoutes);
 app.use('/api/quotes', quoteRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/blogs', blogRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -74,38 +78,6 @@ app.get('/api/health', (req, res) => {
         database: 'MongoDB',
         storage: 'Cloudinary'
     });
-});
-
-// Admin stats endpoint
-app.get('/api/admin/stats', async (req, res) => {
-    try {
-        const Report = require('./models/Report');
-        const Contact = require('./models/Contact');
-        const User = require('./models/User');
-        const Quote = require('./models/Quote');
-
-        const [totalReports, totalContacts, totalUsers, totalQuotes] = await Promise.all([
-            Report.countDocuments(),
-            Contact.countDocuments(),
-            User.countDocuments(),
-            Quote.countDocuments()
-        ]);
-
-        res.status(200).json({
-            success: true,
-            stats: {
-                total_reports: totalReports,
-                total_contacts: totalContacts,
-                total_users: totalUsers,
-                total_quotes: totalQuotes
-            }
-        });
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            error: error.message
-        });
-    }
 });
 
 // Error handler (must be last)

@@ -21,7 +21,7 @@ exports.generateReport = async (req, res) => {
         ];
 
         for (const field of requiredFields) {
-            if (!userData[field]) {
+            if (userData[field] === undefined || userData[field] === null || userData[field] === '') {
                 return res.status(400).json({
                     success: false,
                     error: `Missing required field: ${field}`

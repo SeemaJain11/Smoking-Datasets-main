@@ -101,10 +101,108 @@ async function sendAdminNotification(adminEmail, userData) {
     }
 }
 
+async function sendPasswordResetEmail(userEmail, userName, resetUrl) {
+    try {
+        const safeName = escapeHtml(userName || 'there');
+        const safeUrl = encodeURI(resetUrl || '');
+        const html = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+                <div style="background: linear-gradient(90deg, #059669, #10b981); color: #fff; padding: 24px;">
+                    <h2 style="margin: 0; font-size: 22px;">Reset Your Password</h2>
+                </div>
+                <div style="padding: 28px; color: #1f2937; line-height: 1.7;">
+                    <p>Hi <strong>${safeName}</strong>,</p>
+                    <p>We received a request to reset your password. Click the button below to choose a new one. This link is valid for <strong>10 minutes</strong>.</p>
+                    <div style="text-align: center; margin: 32px 0;">
+                        <a href="${safeUrl}" style="background: linear-gradient(90deg, #059669, #10b981); color: #fff; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px; display: inline-block;">
+                            Reset Password
+                        </a>
+                    </div>
+                    <p style="font-size: 13px; color: #6b7280;">If you didn't request a password reset, please ignore this email. Your password will remain unchanged.</p>
+                    <p style="font-size: 13px; color: #6b7280;">Or copy this link: <a href="${safeUrl}" style="color: #059669;">${safeUrl}</a></p>
+                    <p style="margin-top: 28px;">Stay healthy,<br/>Smoking Cessation Team</p>
+                </div>
+            </div>
+        `;
+        return await sendMail(userEmail, 'Reset your password', html);
+    } catch (error) {
+        console.error('sendPasswordResetEmail failed:', error.message);
+        throw error;
+    }
+}
+
+async function sendWelcomeEmail(userEmail, userName) {
+    try {
+        const safeName = escapeHtml(userName || 'there');
+        const html = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+                <div style="background: linear-gradient(90deg, #059669, #10b981); color: #fff; padding: 24px;">
+                    <h2 style="margin: 0; font-size: 22px;">Welcome to Smoking Cessation! 🌿</h2>
+                </div>
+                <div style="padding: 28px; color: #1f2937; line-height: 1.7;">
+                    <p>Hi <strong>${safeName}</strong>,</p>
+                    <p>Welcome aboard! We're so glad you've taken this important step towards a healthier life.</p>
+                    <p>Here's what you can do with your account:</p>
+                    <ul style="padding-left: 20px; color: #374151;">
+                        <li>Generate personalised smoking cessation reports</li>
+                        <li>Track your quit journey and progress</li>
+                        <li>Access daily motivational quotes</li>
+                        <li>Use the wellness hub for support resources</li>
+                    </ul>
+                    <p>Remember: every smoke-free day is a victory. We're here to support you every step of the way.</p>
+                    <p style="margin-top: 28px;">Cheering you on,<br/>Smoking Cessation Team</p>
+                </div>
+            </div>
+        `;
+        return await sendMail(userEmail, 'Welcome to Smoking Cessation 🌿', html);
+    } catch (error) {
+        console.error('sendWelcomeEmail failed:', error.message);
+        throw error;
+    }
+}
+
+async function sendBroadcastEmail(recipients, subject, messageBody, adminName) {
+    try {
+        if (!Array.isArray(recipients) || recipients.length === 0) {
+            throw new Error('No recipients provided');
+        }
+        const safeMessage = escapeHtml(messageBody || '').replace(/\n/g, '<br/>');
+        const safeAdmin = escapeHtml(adminName || 'Admin');
+        const html = `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden;">
+                <div style="background: linear-gradient(90deg, #059669, #10b981); color: #fff; padding: 24px;">
+                    <h2 style="margin: 0; font-size: 22px;">${escapeHtml(subject || 'Message from Admin')}</h2>
+                </div>
+                <div style="padding: 28px; color: #1f2937; line-height: 1.7;">
+                    <p>${safeMessage}</p>
+                    <p style="margin-top: 32px; color: #6b7280; font-size: 13px;">
+                        This message was sent by the Smoking Cessation admin team.<br/>
+                        — ${safeAdmin}
+                    </p>
+                </div>
+            </div>
+        `;
+        const results = await Promise.allSettled(
+            recipients.map((to) => sendMail(to, subject, html))
+        );
+        const failed = results.filter((r) => r.status === 'rejected');
+        if (failed.length > 0) {
+            console.warn(`Broadcast: ${failed.length}/${recipients.length} emails failed`);
+        }
+        return { sent: recipients.length - failed.length, failed: failed.length };
+    } catch (error) {
+        console.error('sendBroadcastEmail failed:', error.message);
+        throw error;
+    }
+}
+
 module.exports = {
     sendMail,
     sendConfirmationEmail,
-    sendAdminNotification
+    sendAdminNotification,
+    sendPasswordResetEmail,
+    sendWelcomeEmail,
+    sendBroadcastEmail
 };
 
 if (require.main === module) {

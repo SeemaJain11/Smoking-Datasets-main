@@ -109,6 +109,24 @@ export const FirebaseProvider = ({ children }) => {
     throw new Error('Realtime Firebase operations are disabled. Use backend APIs instead.');
   };
 
+  const forgotPassword = async (email) => {
+    await apiFetch('/auth/forgotpassword', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  };
+
+  const resetPassword = async (token, password) => {
+    const response = await apiFetch(`/auth/resetpassword/${token}`, {
+      method: 'PUT',
+      body: JSON.stringify({ password })
+    });
+    setStoredAuth({ token: response.token, user: response.user });
+    setToken(response.token);
+    setCurrentUser(response.user);
+    return response;
+  };
+
   const value = {
     currentUser,
     token,
@@ -119,6 +137,8 @@ export const FirebaseProvider = ({ children }) => {
     getUserData,
     updateUserData,
     refreshCurrentUser,
+    forgotPassword,
+    resetPassword,
     setData: unsupportedRealtimeApi,
     pushData: unsupportedRealtimeApi,
     updateData: unsupportedRealtimeApi,
